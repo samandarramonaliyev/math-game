@@ -405,24 +405,28 @@
 
             const progressBar = document.getElementById('progress');
             progressBar.style.width = '100%';
-            progressBar.style.transition = `width ${maxTime}s linear`;
-
-            // Trigger progress animation
-            setTimeout(() => {
-                progressBar.style.width = '0%';
-            }, 10);
 
             timerInterval = setInterval(() => {
                 currentTime -= 0.1;
 
                 if (currentTime <= 0) {
+                    currentTime = 0;
+                    document.getElementById('time').textContent = '0.0';
+                    progressBar.style.width = '0%';
                     clearInterval(timerInterval);
                     gameOver();
-                } else {
-                    document.getElementById('time').textContent = currentTime.toFixed(1);
+                    return;
                 }
+
+                document.getElementById('time').textContent = currentTime.toFixed(1);
+
+                // 🔥 PROGRESS BAR TIME BILAN SINXRON
+                const percent = (currentTime / maxTime) * 100;
+                progressBar.style.width = percent + '%';
+
             }, 100);
         }
+
 
         // Check if selected answer is correct
         function checkAnswer(selected) {
