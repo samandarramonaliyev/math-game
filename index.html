@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Challenge Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .menu,
+        .game {
+            display: none;
+        }
+
+        .menu.active,
+        .game.active {
+            display: block;
+        }
+
+        .records {
+            background: #f7f7f7;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .records h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .record-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 5px;
+            font-size: 1.1em;
+        }
+
+        .record-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .record-value {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .level-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-easy {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-easy:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-medium {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-medium:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+        }
+
+        .btn-hard {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-hard:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+
+        .score,
+        .timer {
+            padding: 10px 20px;
+            background: #f7f7f7;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .timer {
+            color: #ef4444;
+        }
+
+        .question {
+            text-align: center;
+            font-size: 2.5em;
+            color: #333;
+            margin-bottom: 40px;
+            font-weight: bold;
+        }
+
+        .answers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .answer-btn {
+            padding: 20px;
+            font-size: 1.5em;
+            background: #667eea;
+            color: white;
+        }
+
+        .answer-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .answer-btn:active {
+            transform: translateY(0);
+        }
+
+        .back-btn {
+            width: 100%;
+            background: #6b7280;
+            color: white;
+        }
+
+        .back-btn:hover {
+            background: #4b5563;
+        }
+
+        .game-over {
+            display: none;
+            text-align: center;
+        }
+
+        .game-over.active {
+            display: block;
+        }
+
+        .game-over h2 {
+            color: #ef4444;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .final-score {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .new-record {
+            color: #10b981;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .game-over-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #667eea;
+            border-radius: 10px;
+            transition: width linear;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🧮 Math Challenge</h1>
+
+        <!-- Main Menu -->
+        <div class="menu active">
+            <div class="records">
+                <h2>High Scores</h2>
+                <div class="record-item">
+                    <span class="record-label">Easy:</span>
+                    <span class="record-value" id="record-easy">0</span>
+                </div>
+                <div class="record-item">
+                    <span class="record-label">Medium:</span>
+                    <span class="record-value" id="record-medium">0</span>
+                </div>
+                <div class="record-item">
+                    <span class="record-label">Hard:</span>
+                    <span class="record-value" id="record-hard">0</span>
+                </div>
+            </div>
+            <div class="level-buttons">
+                <button class="btn-easy" onclick="startGame('easy')">Easy</button>
+                <button class="btn-medium" onclick="startGame('medium')">Medium</button>
+                <button class="btn-hard" onclick="startGame('hard')">Hard</button>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div class="game">
+            <div class="game-header">
+                <div class="score">Score: <span id="score">0</span></div>
+                <div class="timer">Time: <span id="time">0</span>s</div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            <div class="question" id="question">5 + 3 = ?</div>
+            <div class="answers" id="answers"></div>
+            <button class="back-btn" onclick="backToMenu()">Back to Menu</button>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div class="game-over">
+            <h2>Game Over!</h2>
+            <div class="final-score">Final Score: <span id="final-score">0</span></div>
+            <div class="new-record" id="new-record"></div>
+            <div class="game-over-buttons">
+                <button class="btn-easy" onclick="restartGame()">Play Again</button>
+                <button class="back-btn" onclick="backToMenu()">Main Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state variables
+        let currentLevel = '';
+        let score = 0;
+        let correctAnswer = 0;
+        let timerInterval = null;
+        let currentTime = 0;
+        let maxTime = 0;
+        let timeReduction = 0.1; // Time reduction after each correct answer
+
+        // Timer settings for each difficulty level
+        const levelSettings = {
+            easy: 8,
+            medium: 5,
+            hard: 3
+        };
+
+        // Load high scores from localStorage on page load
+        function loadRecords() {
+            document.getElementById('record-easy').textContent = localStorage.getItem('record-easy') || 0;
+            document.getElementById('record-medium').textContent = localStorage.getItem('record-medium') || 0;
+            document.getElementById('record-hard').textContent = localStorage.getItem('record-hard') || 0;
+        }
+
+        // Save high score to localStorage
+        function saveRecord(level, newScore) {
+            const currentRecord = parseInt(localStorage.getItem(`record-${level}`) || 0);
+            if (newScore > currentRecord) {
+                localStorage.setItem(`record-${level}`, newScore);
+                return true; // New record achieved
+            }
+            return false;
+        }
+
+        // Show specific screen and hide others
+        function showScreen(screen) {
+            document.querySelector('.menu').classList.remove('active');
+            document.querySelector('.game').classList.remove('active');
+            document.querySelector('.game-over').classList.remove('active');
+            document.querySelector(`.${screen}`).classList.add('active');
+        }
+
+        // Start game with selected difficulty level
+        function startGame(level) {
+            currentLevel = level;
+            score = 0;
+            maxTime = levelSettings[level];
+
+            document.getElementById('score').textContent = score;
+            showScreen('game');
+            generateQuestion();
+        }
+
+        // Generate a random math question
+        function generateQuestion() {
+            // Stop any existing timer
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+
+            // Generate two random numbers (0-10)
+            const num1 = Math.floor(Math.random() * 11);
+            const num2 = Math.floor(Math.random() * 11);
+
+            // Randomly choose operation (+ or -)
+            const operation = Math.random() > 0.5 ? '+' : '-';
+
+            // Calculate correct answer
+            if (operation === '+') {
+                correctAnswer = num1 + num2;
+            } else {
+                correctAnswer = num1 - num2;
+            }
+
+            // Display question
+            document.getElementById('question').textContent = `${num1} ${operation} ${num2} = ?`;
+
+            // Generate answer choices (3 or 4 random)
+            const numChoices = Math.random() > 0.5 ? 3 : 4;
+            const answers = new Set([correctAnswer]);
+
+            // Generate wrong answers
+            while (answers.size < numChoices) {
+                const wrongAnswer = correctAnswer + Math.floor(Math.random() * 21) - 10;
+                answers.add(wrongAnswer);
+            }
+
+            // Convert to array and shuffle
+            const answersArray = Array.from(answers).sort(() => Math.random() - 0.5);
+
+            // Display answer buttons
+            const answersContainer = document.getElementById('answers');
+            answersContainer.innerHTML = '';
+            answersArray.forEach(answer => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.onclick = () => checkAnswer(answer);
+                answersContainer.appendChild(btn);
+            });
+
+            // Start timer
+            startTimer();
+        }
+
+        // Start countdown timer with progress bar
+        function startTimer() {
+            currentTime = maxTime;
+            document.getElementById('time').textContent = currentTime.toFixed(1);
+
+            const progressBar = document.getElementById('progress');
+            progressBar.style.width = '100%';
+            progressBar.style.transition = `width ${maxTime}s linear`;
+
+            // Trigger progress animation
+            setTimeout(() => {
+                progressBar.style.width = '0%';
+            }, 10);
+
+            timerInterval = setInterval(() => {
+                currentTime -= 0.1;
+
+                if (currentTime <= 0) {
+                    clearInterval(timerInterval);
+                    gameOver();
+                } else {
+                    document.getElementById('time').textContent = currentTime.toFixed(1);
+                }
+            }, 100);
+        }
+
+        // Check if selected answer is correct
+        function checkAnswer(selected) {
+            if (selected === correctAnswer) {
+                // Correct answer
+                score++;
+                document.getElementById('score').textContent = score;
+
+                // Reduce timer for next question (make it harder)
+                maxTime = Math.max(1, maxTime - timeReduction);
+
+                // Generate next question
+                generateQuestion();
+            } else {
+                // Wrong answer - game over
+                gameOver();
+            }
+        }
+
+        // Handle game over
+        function gameOver() {
+            clearInterval(timerInterval);
+
+            // Check and save high score
+            const isNewRecord = saveRecord(currentLevel, score);
+
+            // Update display
+            document.getElementById('final-score').textContent = score;
+
+            if (isNewRecord) {
+                document.getElementById('new-record').textContent = '🎉 New High Score!';
+            } else {
+                document.getElementById('new-record').textContent = '';
+            }
+
+            // Reload records display
+            loadRecords();
+
+            // Show game over screen
+            showScreen('game-over');
+        }
+
+        // Restart game with same difficulty
+        function restartGame() {
+            startGame(currentLevel);
+        }
+
+        // Return to main menu
+        function backToMenu() {
+            clearInterval(timerInterval);
+            loadRecords();
+            showScreen('menu');
+        }
+
+        // Initialize game on page load
+        loadRecords();
+    </script>
+</body>
+
+</html>
